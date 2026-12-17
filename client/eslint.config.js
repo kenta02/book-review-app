@@ -51,10 +51,7 @@ const baseConfig = compat.config({
       "parser": "@typescript-eslint/parser",
       "parserOptions": {
         "ecmaVersion": "latest",
-        "sourceType": "module",
-        "project": [
-          "./tsconfig.json"
-        ]
+        "sourceType": "module"
       },
       "extends": [
         "plugin:@typescript-eslint/recommended"
