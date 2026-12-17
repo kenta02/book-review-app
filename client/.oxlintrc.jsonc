@@ -9,7 +9,7 @@
   "ignorePatterns": ["dist", "coverage"],
   "overrides": [
     {
-      // JavaScript: eslint:recommended + react-hooks recommended 相当（ESLint 側の適用範囲に合わせる）。
+      // JavaScript: eslint:recommended 相当（ESLint 側の適用範囲に合わせる）。
       "files": ["**/*.{js,jsx}"],
       "rules": {
         "constructor-super": "error",
@@ -67,9 +67,14 @@
         "no-with": "error",
         "require-yield": "error",
         "use-isnan": "error",
-        "valid-typeof": "error",
-
-        // react-hooks（oxlint では react プラグインのルールとして提供される）
+        "valid-typeof": "error"
+      }
+    },
+    {
+      // react-hooks（oxlint では react プラグインのルールとして提供される）。
+      // src 配下は .ts / .tsx のみのため、JS 専用ブロックから分けて全拡張子に適用する。
+      "files": ["**/*.{js,jsx,ts,tsx}"],
+      "rules": {
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn",
         "react/static-components": "error",
@@ -79,7 +84,8 @@
         "react/immutability": "error",
         "react/globals": "error",
         "react/refs": "error",
-        "react/set-state-in-effect": "error",
+        // 既存の 3 箇所（#223・#224）の解消後に error へ引き上げる（#225）。
+        "react/set-state-in-effect": "warn",
         "react/error-boundaries": "error",
         "react/purity": "error",
         "react/set-state-in-render": "error",
