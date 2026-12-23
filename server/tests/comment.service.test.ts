@@ -107,6 +107,31 @@ describe('comment.service', () => {
       });
     });
 
+    it.each([
+      [
+        'returns REVIEW_NOT_FOUND when the review is deleted concurrently',
+        null,
+        { statusCode: 404, code: 'REVIEW_NOT_FOUND' },
+      ],
+      [
+        'rethrows the foreign key error when the review still exists',
+        {},
+        { name: 'SequelizeForeignKeyConstraintError' },
+      ],
+    ])('%s', async (_name, reviewAfterError, expected) => {
+      vi.mocked(reviewRepository.findReviewById)
+        .mockReset()
+        .mockResolvedValueOnce({} as never)
+        .mockResolvedValueOnce(reviewAfterError as never);
+      vi.mocked(commentRepository.createComment).mockRejectedValue(
+        Object.assign(new Error('fk'), { name: 'SequelizeForeignKeyConstraintError' })
+      );
+
+      await expect(
+        commentService.createComment({ reviewId: 10, content: 'hi', userId: 2 })
+      ).rejects.toMatchObject(expected);
+    });
+
     it('creates a comment when all conditions are satisfied', async () => {
       const infoSpy = vi.spyOn(logger, 'info').mockImplementation(() => {});
 
