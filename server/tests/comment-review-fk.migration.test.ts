@@ -109,5 +109,4 @@ describe('20261224-0010 migration', () => {
     expect(await comments()).toEqual(before);
     expect(await reviewFkRules()).toEqual(['CASCADE']);
   });
-
 });
