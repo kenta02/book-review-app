@@ -13,6 +13,7 @@ import * as bookRepository from '../repositories/book.repository';
 import * as reviewRepository from '../repositories/review.repository';
 import { sequelize } from '../sequelize';
 import { reviewModelToDto } from '../utils/mapper';
+import { isForeignKeyConstraintError } from '../utils/sequelizeErrors';
 
 /**
  * レビューのページング取得。bookId/userId による絞り込み可。
@@ -176,6 +177,10 @@ export async function deleteReview(serviceDto: DeleteReviewServiceDto): Promise<
     await transaction.commit();
   } catch (error) {
     await transaction.rollback();
+    // 確認後にコメントが投稿された場合は、外部キー制約で削除が拒否される
+    if (isForeignKeyConstraintError(error)) {
+      throw new ApiError(409, 'RELATED_DATA_EXISTS', ERROR_MESSAGES.RELATED_DATA_EXISTS);
+    }
     throw error;
   }
 
