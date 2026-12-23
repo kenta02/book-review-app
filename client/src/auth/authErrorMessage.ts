@@ -27,6 +27,8 @@ export function getAuthErrorMessage(
       return kind === "register"
         ? "このメールアドレスは既に登録されているか、入力内容に誤りがあります"
         : "入力内容に誤りがあります。確認してください";
+    case ERROR_CODES.TOO_MANY_REQUESTS:
+      return "ログインの試行回数が上限に達しました。しばらくしてから再度お試しください";
     case ERROR_CODES.NETWORK_ERROR:
       return "通信に失敗しました。ネットワークを確認して、もう一度お試しください";
     case ERROR_CODES.SERVER_ERROR:
