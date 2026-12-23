@@ -5,6 +5,7 @@ import { ApiError } from '../errors/ApiError';
 import { ERROR_MESSAGES } from '../constants/error-messages';
 import * as commentRepository from '../repositories/comment.repository';
 import * as reviewRepository from '../repositories/review.repository';
+import { isForeignKeyConstraintError } from '../utils/sequelizeErrors';
 
 /**
  * reviewId に紐づくコメントを取得し、返信をネストした形で返す。
@@ -57,12 +58,21 @@ export async function createComment(serviceDto: CreateCommentServiceDto): Promis
     }
   }
 
-  const newComment = await commentRepository.createComment({
-    content,
-    reviewId,
-    parentId,
-    userId,
-  });
+  let newComment;
+  try {
+    newComment = await commentRepository.createComment({
+      content,
+      reviewId,
+      parentId,
+      userId,
+    });
+  } catch (error) {
+    // 確認後にレビューが削除された場合は 404 にする（他の外部キーが原因ならそのまま送出）
+    if (isForeignKeyConstraintError(error) && !(await reviewRepository.findReviewById(reviewId))) {
+      throw new ApiError(404, 'REVIEW_NOT_FOUND', ERROR_MESSAGES.REVIEW_NOT_FOUND);
+    }
+    throw error;
+  }
 
   logger.info('[COMMENTS SERVICE] comment created', { commentId: newComment.get('id'), userId });
 

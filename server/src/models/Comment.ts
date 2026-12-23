@@ -16,7 +16,7 @@ const Comment = sequelize.define('Comment', {
       model: 'Reviews', // 'Reviews' テーブルを参照
       key: 'id', // 'id' カラムを参照
     },
-    onDelete: 'CASCADE', // レビューが削除されたときにコメントも削除される
+    onDelete: 'RESTRICT', // コメントがあるレビューは削除できない
   },
 
   userId: {

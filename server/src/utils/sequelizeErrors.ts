@@ -1,4 +1,4 @@
-import { UniqueConstraintError, ValidationErrorItem } from 'sequelize';
+import { ForeignKeyConstraintError, UniqueConstraintError, ValidationErrorItem } from 'sequelize';
 
 type UniqueConstraintCandidate = {
   name?: string;
@@ -73,7 +73,8 @@ export function isUniqueConstraintError(error: unknown, fields?: string[]): bool
     let index = text.indexOf(target);
     while (index !== -1) {
       const before = index === 0 || !isWordCharacter(text[index - 1]);
-      const after = index + target.length === text.length || !isWordCharacter(text[index + target.length]);
+      const after =
+        index + target.length === text.length || !isWordCharacter(text[index + target.length]);
       if (before && after) {
         return true;
       }
@@ -89,4 +90,19 @@ export function isUniqueConstraintError(error: unknown, fields?: string[]): bool
   }
 
   return false;
+}
+
+/**
+ * Sequelize の外部キー制約違反かどうかを判定します。
+ *
+ * @param error - 判定対象の例外
+ * @returns 外部キー制約違反の場合は true
+ */
+export function isForeignKeyConstraintError(error: unknown): boolean {
+  return (
+    error instanceof ForeignKeyConstraintError ||
+    (typeof error === 'object' &&
+      error !== null &&
+      (error as { name?: string }).name === 'SequelizeForeignKeyConstraintError')
+  );
 }

@@ -146,5 +146,28 @@ describe('review.service', () => {
       expect(reviewRepository.deleteReview).not.toHaveBeenCalled();
       expect(transaction.rollback).toHaveBeenCalled();
     });
+
+    it.each([
+      [
+        'maps a foreign key violation to 409 when a comment is added concurrently',
+        Object.assign(new Error('fk'), { name: 'SequelizeForeignKeyConstraintError' }),
+        { statusCode: 409, code: 'RELATED_DATA_EXISTS' },
+      ],
+      ['rethrows other errors as they are', new Error('boom'), { message: 'boom' }],
+    ])('%s', async (_name, error, expected) => {
+      const transaction = { commit: vi.fn(), rollback: vi.fn() };
+      vi.mocked(reviewRepository.findReviewById).mockResolvedValue(
+        makeReviewModel({ id: 3, userId: 7 }) as never
+      );
+      vi.mocked(reviewRepository.findAnyCommentByReviewId).mockResolvedValue(null);
+      vi.mocked(reviewRepository.deleteReview).mockRejectedValue(error);
+      vi.mocked(sequelize.transaction).mockResolvedValue(transaction as never);
+
+      await expect(reviewService.deleteReview({ reviewId: 3, userId: 7 })).rejects.toMatchObject(
+        expected
+      );
+      expect(transaction.rollback).toHaveBeenCalled();
+      expect(transaction.commit).not.toHaveBeenCalled();
+    });
   });
 });
