@@ -52,7 +52,7 @@ Favorite.belongsTo(Book, { foreignKey: 'bookId' });
 // Review と Comment の関連付け
 Review.hasMany(Comment, {
   foreignKey: 'reviewId',
-  onDelete: 'CASCADE',
+  onDelete: 'RESTRICT',
   constraints: true,
 });
 Comment.belongsTo(Review, { foreignKey: 'reviewId' });
