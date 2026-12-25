@@ -84,8 +84,8 @@
         "react/immutability": "error",
         "react/globals": "error",
         "react/refs": "error",
-        // 既存の 3 箇所（#223・#224）の解消後に error へ引き上げる（#225）。
-        "react/set-state-in-effect": "warn",
+        // effect 内の同期的な setState を止める。意図的な場合は理由を書いて行単位で許可する。
+        "react/set-state-in-effect": "error",
         "react/error-boundaries": "error",
         "react/purity": "error",
         "react/set-state-in-render": "error",
