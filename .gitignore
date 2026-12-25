@@ -62,6 +62,10 @@ coverage/
 # DB / Sequelize
 # ========================================
 config/config.json
+# DBダンプは実データを含みうるためコミットしない（#193）
+backup_*.sql
+backup_*.sql.gz
+*.dump
 
 # ========================================
 # macOS固有のファイル
