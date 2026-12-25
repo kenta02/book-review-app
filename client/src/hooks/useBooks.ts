@@ -12,6 +12,11 @@ import type { Pagination } from "../types/index";
  * APIクライアントを呼び出して書籍データを取得し、ローディング状態やエラー状態も管理します。
  * @param query - 検索・フィルタ・ソート条件（未指定時は全書籍一覧）
  * @returns {useBooksResult} books（書籍配列）/ pagination（ページネーション）/ loading（取得中フラグ）/ errorCode（エラーコード）/ refresh（再取得関数）
+ *
+ * @example
+ * // query はメモ化して渡す（毎回新しいオブジェクトだと再取得が繰り返される）
+ * const query = useMemo(() => parseQueryParams(location.search), [location.search]);
+ * const { books, loading, errorCode, refresh } = useBooks(query);
  */
 export function useBooks(query?: BookListQuery): useBooksResult {
   const [books, setBooks] = useState<Book[]>([]);
@@ -106,10 +111,7 @@ export function useBooks(query?: BookListQuery): useBooksResult {
         // API 呼び出しは試行済みとしてフラグを立てる
         setIsFetched(true);
       } finally {
-        if (
-          isMountedRef.current &&
-          currentRequestIdRef.current === requestId
-        ) {
+        if (isMountedRef.current && currentRequestIdRef.current === requestId) {
           setLoading(false);
         }
       }
@@ -130,6 +132,10 @@ export function useBooks(query?: BookListQuery): useBooksResult {
     isMountedRef.current = true;
 
     // 書籍データを取得する。引数としてAbortSignalを渡すことで、クリーンアップ時にリクエストをキャンセルできるようにする。
+    // fetchBooks は await の前に setLoading(true) を呼ぶため指摘されるが、意図した処理なので許可する。
+    // API（外部システム）との同期であり、条件変更のたびに読み込み中表示へ切り替える必要がある。
+    // 書き換えると refresh・キャンセル・古い応答の破棄まで作り直しになるため、現状を維持する（#224）。
+    // oxlint-disable-next-line react/set-state-in-effect
     fetchBooks(controller.signal);
 
     // クリーンアップ関数でマウント状態を更新し、前リクエストを中断する
