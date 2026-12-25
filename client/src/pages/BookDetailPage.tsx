@@ -18,6 +18,14 @@ export function BookDetailPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  // 表示する書籍が切り替わったら「読み込み中」に戻す。
+  // effect で行うと前の書籍の内容を一度描画してしまうため、描画中に調整する
+  const [loadingBookId, setLoadingBookId] = useState(bookId);
+  if (bookId !== loadingBookId) {
+    setLoadingBookId(bookId);
+    setLoading(true);
+  }
+
   // 削除の導線は管理者にだけ表示する（表示の出し分けだけで、権限の判定はサーバーが行う）
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
@@ -31,6 +39,9 @@ export function BookDetailPage() {
     cancel,
     confirmDelete,
   } = useDeleteBook(Number(bookId), () => navigate("/dashboard"));
+
+  // bookId がないエラーは URL から決まるので、state に入れず描画時に導出する
+  const displayError = bookId ? error : "対象の本が見つかりません。";
 
   const handleBack = () => {
     navigate(-1);
@@ -55,12 +66,8 @@ export function BookDetailPage() {
   };
 
   useEffect(() => {
-    // 書籍がない場合
-    if (!bookId) {
-      setError("対象の本が見つかりません。");
-      return;
-    }
-    setLoading(true);
+    // 書籍がない場合は取得しない（エラー文言は displayError で導出する）
+    if (!bookId) return;
 
     // 書籍情報の取得
     apiClient
@@ -135,8 +142,8 @@ export function BookDetailPage() {
       {/* レビューセクション */}
       {loading ? (
         <p>レビューを読み込み中...</p>
-      ) : error ? (
-        <p className="text-red-500">{error}</p>
+      ) : displayError ? (
+        <p className="text-red-500">{displayError}</p>
       ) : (
         <ReviewSectionDetail
           reviews={reviews}

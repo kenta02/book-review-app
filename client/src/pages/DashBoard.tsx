@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { FormEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
@@ -6,7 +6,7 @@ import { MainLayout } from "../components/layouts/MainLayout";
 import { BookCard } from "../components/BookCard";
 import { BOOK_LIST_ERROR_MESSAGES } from "../constants/messages";
 import { useBooks } from "../hooks/useBooks";
-import type { BookListQuery } from "../types";
+import { useDraftQuery } from "../hooks/useDraftQuery";
 import {
   INITIAL_QUERY,
   buildSearchParams,
@@ -44,8 +44,12 @@ export function DashboardPage() {
     () => parseQueryParams(location.search),
     [location.search],
   );
-  // 入力中のクエリ（検索ボタンを押すまで API には渡さない）
-  const [draftQuery, setDraftQuery] = useState<BookListQuery>(appliedQuery);
+  // 入力中のクエリ（検索ボタンを押すまで API には渡さない）。
+  // URL が変わったら（検索・クリア・戻る/進む）URL の条件に合わせ直される。
+  const [draftQuery, setDraftQuery] = useDraftQuery(
+    location.search,
+    appliedQuery,
+  );
 
   const { books, loading, errorCode, isFetched, refresh } =
     useBooks(appliedQuery);
@@ -56,11 +60,6 @@ export function DashboardPage() {
 
   // エラーメッセージの取得
   const errorMessage = errorCode ? BOOK_LIST_ERROR_MESSAGES[errorCode] : null;
-
-  // URL が変わったら（検索・クリア・戻る/進む）入力欄も URL の条件に合わせる。
-  useEffect(() => {
-    setDraftQuery(appliedQuery);
-  }, [appliedQuery]);
 
   /**
    * 検索フォームの送信（「検索」ボタン / 入力欄での Enter）時の処理。

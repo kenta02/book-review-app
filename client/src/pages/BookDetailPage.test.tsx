@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { BookDetailPage } from "./BookDetailPage";
 import { apiClient } from "../api/apiClient";
 import { ApiHttpError } from "../errors/AppError";
@@ -232,6 +232,25 @@ describe("BookDetailPage", () => {
       expect(apiClient.getReviews).not.toHaveBeenCalled();
       expect(screen.getByText(/レビューを読み込み中/)).toBeInTheDocument();
     });
+  });
+
+  it("bookId が変わると、読み込み中に戻してから新しいレビューを表示する", async () => {
+    (apiClient.getBookById as Mock).mockResolvedValue({ data: book });
+    (apiClient.getReviews as Mock).mockResolvedValue({ data: { reviews } });
+    mockUseParams.mockReturnValue({ bookId: "1" });
+    const { rerender } = render(<BookDetailPage />);
+    await screen.findByTestId("review-section-detail");
+
+    mockUseParams.mockReturnValue({ bookId: "2" });
+    rerender(<BookDetailPage />);
+    expect(screen.getByText("レビューを読み込み中...")).toBeInTheDocument();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("review-section-detail")).toHaveAttribute(
+        "data-book-id",
+        "2",
+      ),
+    );
   });
 
   describe("書籍の削除（管理者のみ）", () => {

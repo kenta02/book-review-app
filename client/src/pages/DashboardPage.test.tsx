@@ -1,9 +1,20 @@
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../api/apiClient";
 import { DashboardPage } from "./DashBoard";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 import type { Book } from "../types";
 import { ApiHttpError } from "../errors/AppError";
 
@@ -582,6 +593,30 @@ describe("DashboardPage 検索ボタンと URL クエリ同期", () => {
       expect(keywordInput()).toHaveValue("");
       expect(screen.getByLabelText(/評価/)).toHaveValue("");
     });
+  });
+
+  it("戻る・進むで URL が変わると、入力欄も URL の条件に合わせる", async () => {
+    searchBooksMock.mockResolvedValue(okResponse(sample));
+    const router = createMemoryRouter(
+      [{ path: "/dashboard", element: <DashboardPage /> }],
+      {
+        initialEntries: [
+          "/dashboard?keyword=first",
+          "/dashboard?keyword=second",
+        ],
+      },
+    );
+    render(<RouterProvider router={router} />);
+    await waitForIdle();
+    expect(keywordInput()).toHaveValue("second");
+
+    // 検索していない入力は、URL が変わると破棄される
+    fireEvent.change(keywordInput(), { target: { value: "未検索の入力" } });
+    await act(() => router.navigate(-1));
+    expect(keywordInput()).toHaveValue("first");
+
+    await act(() => router.navigate(1));
+    expect(keywordInput()).toHaveValue("second");
   });
 
   it("URL が空のとき、未検索の入力もクリアで消える", async () => {
