@@ -22,6 +22,10 @@ function mapStatusToErrorCode(statusCode: number) {
     return ERROR_CODES.VALIDATION_ERROR;
   }
 
+  if (statusCode === 429) {
+    return ERROR_CODES.TOO_MANY_REQUESTS;
+  }
+
   if (statusCode >= 500) {
     return ERROR_CODES.SERVER_ERROR;
   }

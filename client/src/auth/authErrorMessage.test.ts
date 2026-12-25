@@ -33,6 +33,16 @@ describe("getAuthErrorMessage", () => {
     expect(server).toContain("サーバー");
   });
 
+  it("429 は試行回数の上限を示すメッセージ", () => {
+    const message = getAuthErrorMessage(
+      new AppError(ERROR_CODES.TOO_MANY_REQUESTS),
+      "login",
+    );
+    expect(message).toBe(
+      "ログインの試行回数が上限に達しました。しばらくしてから再度お試しください",
+    );
+  });
+
   it("サーバーのメッセージは画面に出さない", () => {
     const message = getAuthErrorMessage(
       new AppError(ERROR_CODES.UNKNOWN, "SQL error: secret"),

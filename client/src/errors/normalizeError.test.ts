@@ -82,4 +82,10 @@ describe("normalizeError", () => {
     const result = normalizeError("unknown string");
     expect(result.errorCode).toBe(ERROR_CODES.UNKNOWN);
   });
+
+  it("429 を TOO_MANY_REQUESTS に変換する", () => {
+    expect(normalizeError(new ApiHttpError(429, "Too Many Requests")).errorCode).toBe(
+      ERROR_CODES.TOO_MANY_REQUESTS,
+    );
+  });
 });

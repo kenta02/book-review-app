@@ -9,6 +9,8 @@ const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
     "この操作を実行する権限がありません。",
   [ERROR_CODES.NOT_FOUND]:
     "対象のデータが見つかりませんでした。",
+  [ERROR_CODES.TOO_MANY_REQUESTS]:
+    "リクエストが多すぎます。しばらくしてから再度お試しください。",
   [ERROR_CODES.SERVER_ERROR]:
     "サーバーで問題が発生しました。時間をおいて再度お試しください。",
   [ERROR_CODES.NETWORK_ERROR]:
@@ -20,6 +22,8 @@ const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
 export const BOOK_LIST_ERROR_MESSAGES: Record<ErrorCode, string> = {
   ...DEFAULT_ERROR_MESSAGES,
   [ERROR_CODES.NOT_FOUND]: "表示できる書籍一覧が見つかりませんでした。",
+  [ERROR_CODES.TOO_MANY_REQUESTS]:
+    "リクエストが多すぎます。しばらくしてから再度お試しください。",
   [ERROR_CODES.SERVER_ERROR]:
     "書籍一覧の取得中にサーバーエラーが発生しました。時間をおいて再度お試しください。",
   [ERROR_CODES.NETWORK_ERROR]:
@@ -30,6 +34,8 @@ export const BOOK_LIST_ERROR_MESSAGES: Record<ErrorCode, string> = {
 export const PROFILE_ERROR_MESSAGES: Record<ErrorCode, string> = {
   ...DEFAULT_ERROR_MESSAGES,
   [ERROR_CODES.NOT_FOUND]: "ユーザー情報が見つかりませんでした。",
+  [ERROR_CODES.TOO_MANY_REQUESTS]:
+    "リクエストが多すぎます。しばらくしてから再度お試しください。",
   [ERROR_CODES.SERVER_ERROR]:
     "ユーザー情報の取得中にサーバーエラーが発生しました。時間をおいて再度お試しください。",
   [ERROR_CODES.NETWORK_ERROR]:
@@ -41,6 +47,8 @@ export const PROFILE_ERROR_MESSAGES: Record<ErrorCode, string> = {
 export const REVIEW_LIST_ERROR_MESSAGES: Record<ErrorCode, string> = {
   ...DEFAULT_ERROR_MESSAGES,
   [ERROR_CODES.NOT_FOUND]: "レビュー一覧が見つかりませんでした。",
+  [ERROR_CODES.TOO_MANY_REQUESTS]:
+    "リクエストが多すぎます。しばらくしてから再度お試しください。",
   [ERROR_CODES.SERVER_ERROR]:
     "レビュー一覧の取得中にサーバーエラーが発生しました。時間をおいて再度お試しください。",
   [ERROR_CODES.NETWORK_ERROR]:

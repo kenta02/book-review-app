@@ -290,6 +290,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: 試行回数の上限超過（同じ IP で 15 分間に認証失敗が 10 回に達した場合。code は TOO_MANY_REQUESTS）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/me:
     get:
