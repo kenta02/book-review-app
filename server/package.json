@@ -52,7 +52,7 @@
     "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "8.72.1",
     "@typescript-eslint/parser": "8.72.1",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-import-resolver-typescript": "^4.4.4",
@@ -71,6 +71,6 @@
     "typedoc": "^0.28.18",
     "typescript": "6.0.2",
     "umzug": "^3.1.0",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

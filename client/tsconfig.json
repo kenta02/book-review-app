@@ -11,7 +11,7 @@
     "moduleResolution": "bundler",
     "target": "esnext",
     // グローバル型定義にVitestのテストヘルパーを含める
-    "types": ["vite/client", "vitest/globals"],
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
