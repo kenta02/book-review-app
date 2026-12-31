@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { FormEvent } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { MainLayout } from "../components/layouts/MainLayout";
 import { BookCard } from "../components/BookCard";
@@ -105,12 +105,15 @@ export function DashboardPage() {
             ここでは書籍の管理や検索ができます。
           </p>
         </div>
-        <button
-          data-testid="add-book-button"
-          className="py-2 px-5 bg-gray-900 border border-black/20 rounded font-semibold text-sm hover:bg-gray-800 active:scale-95 transition whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-gray-300 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
-        >
-          + 書籍を追加
-        </button>
+        {isAdmin && (
+          <Link
+            to="/books/new"
+            data-testid="add-book-button"
+            className="text-white! py-2 px-5 bg-gray-900 border border-black/20 rounded font-semibold text-sm hover:bg-gray-800 active:scale-95 transition whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-gray-300 dark:bg-gray-100 dark:text-gray-900! dark:hover:bg-white"
+          >
+            + 書籍を追加
+          </Link>
+        )}
       </div>
 
       {/* form にすることで、入力欄での Enter でも検索できる（IME 変換中の Enter は送信されない） */}

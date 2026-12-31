@@ -595,6 +595,41 @@ describe("DashboardPage 検索ボタンと URL クエリ同期", () => {
     });
   });
 
+  it("「+ 書籍を追加」は管理者にだけ表示し、追加ページへつながる", async () => {
+    searchBooksMock.mockResolvedValue(okResponse(sample));
+    currentUser = {
+      id: 1,
+      username: "a",
+      email: "a@example.com",
+      role: "admin",
+    };
+    const { unmount } = render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>,
+    );
+    await waitForIdle();
+    expect(screen.getByTestId("add-book-button")).toHaveAttribute(
+      "href",
+      "/books/new",
+    );
+    unmount();
+
+    currentUser = {
+      id: 2,
+      username: "u",
+      email: "u@example.com",
+      role: "user",
+    };
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>,
+    );
+    await waitForIdle();
+    expect(screen.queryByTestId("add-book-button")).not.toBeInTheDocument();
+  });
+
   it("戻る・進むで URL が変わると、入力欄も URL の条件に合わせる", async () => {
     searchBooksMock.mockResolvedValue(okResponse(sample));
     const router = createMemoryRouter(
